@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Group 13 — Concept Defense</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+/* ── TOKENS ─────────────────────────────────────────── */
+:root{
+  --bg:#0f1117;--surface:#161b27;--surface2:#1d2538;--border:#2a3348;
+  --accent:#ff6b35;--accent2:#f7931e;
+  --teal:#38bdf8;--green:#4ade80;--purple:#a78bfa;
+  --text:#e2e8f0;--muted:#8892a4;--dim:#5a6378;
+  --mono:'Fira Mono',monospace;--sans:'Inter',sans-serif;
+  --r:10px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);line-height:1.65;min-height:100vh;}
+a{color:inherit;text-decoration:none;}
+
+/* ── PAGES ──────────────────────────────────────────── */
+.page{display:none;min-height:100vh;}
+.page.active{display:block;}
+
+/* ── NAV ────────────────────────────────────────────── */
+nav{
+  position:sticky;top:0;z-index:100;
+  background:rgba(15,17,23,.94);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 2rem;height:58px;
+}
+.nav-brand{display:flex;align-items:center;gap:.5rem;font-family:var(--mono);font-size:.9rem;}
+.nav-brand .tag{color:var(--accent);}
+.nav-links{display:flex;gap:.2rem;flex-wrap:wrap;}
+.nav-links button{
+  background:none;border:none;cursor:pointer;color:var(--muted);
+  font-family:var(--sans);font-size:.8rem;padding:.38rem .78rem;border-radius:6px;transition:all .17s;
+}
+.nav-links button:hover{color:var(--text);background:var(--surface2);}
+.nav-links button.active{color:var(--ac);background:rgba(255,255,255,.06);}
+
+/* ── LANDING ─────────────────────────────────────────── */
+.hero{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:calc(100vh - 58px);padding:4rem 2rem;text-align:center;
+  position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 65% 50% at 50% 0%,rgba(255,107,53,.11) 0%,transparent 70%),
+             radial-gradient(ellipse 40% 30% at 85% 80%,rgba(56,189,248,.05) 0%,transparent 60%);
+  pointer-events:none;
+}
+.hero-eye{font-family:var(--mono);font-size:.73rem;letter-spacing:.17em;color:var(--accent);text-transform:uppercase;margin-bottom:1.4rem;}
+.hero-title{
+  font-size:clamp(3.8rem,11vw,7.5rem);font-weight:700;letter-spacing:-.035em;line-height:1;
+  background:linear-gradient(135deg,#fff 30%,var(--accent) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  margin-bottom:.9rem;
+}
+.hero-sub{font-size:1.05rem;color:var(--muted);max-width:580px;margin:0 auto 1rem;font-weight:300;line-height:1.75;}
+.hero-course{font-family:var(--mono);font-size:.78rem;color:var(--dim);margin-bottom:2.5rem;}
+.badge-row{display:flex;flex-wrap:wrap;justify-content:center;gap:.55rem;margin-bottom:2.8rem;}
+.badge{
+  display:inline-flex;align-items:center;gap:.4rem;
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:50px;padding:.28rem .82rem;font-size:.76rem;color:var(--muted);
+}
+.badge .dot{width:6px;height:6px;border-radius:50%;background:var(--green);}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.2rem;width:100%;max-width:920px;margin:0 auto;}
+.ccard{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
+  padding:1.7rem 1.5rem;cursor:pointer;text-align:left;transition:all .22s;position:relative;overflow:hidden;
+}
+.ccard::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--cc) 0%,transparent 55%);opacity:0;transition:opacity .22s;}
+.ccard:hover{border-color:var(--cc);transform:translateY(-3px);box-shadow:0 0 28px color-mix(in srgb,var(--cc) 20%,transparent);}
+.ccard:hover::after{opacity:.07;}
+.ccard.c1{--cc:var(--teal);}
+.ccard.c2{--cc:var(--green);}
+.ccard.c3{--cc:var(--purple);}
+.cnum{font-family:var(--mono);font-size:.7rem;color:var(--cc);text-transform:uppercase;letter-spacing:.12em;margin-bottom:.7rem;}
+.ctitle{font-size:1rem;font-weight:600;margin-bottom:.45rem;line-height:1.35;}
+.cdesc{font-size:.81rem;color:var(--muted);line-height:1.55;}
+.carr{margin-top:1.15rem;font-family:var(--mono);font-size:.76rem;color:var(--cc);}
+
+/* members */
+.members{padding:2rem 2rem 4rem;text-align:center;}
+.sec-lbl{font-family:var(--mono);font-size:.7rem;color:var(--dim);text-transform:uppercase;letter-spacing:.14em;margin-bottom:1.1rem;}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:.65rem;}
+.chip{
+  display:flex;align-items:center;gap:.5rem;
+  background:var(--surface);border:1px solid var(--border);border-radius:50px;padding:.42rem .95rem;font-size:.83rem;
+}
+.av{
+  width:28px;height:28px;border-radius:50%;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  display:flex;align-items:center;justify-content:center;font-size:.68rem;font-weight:700;color:#fff;flex-shrink:0;
+}
+
+/* ── CONCEPT PAGES ───────────────────────────────────── */
+.cp{max-width:1080px;margin:0 auto;padding:2.8rem 2rem 5rem;}
+.back{
+  display:inline-flex;align-items:center;gap:.45rem;
+  background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:.38rem .8rem;
+  font-size:.78rem;color:var(--muted);cursor:pointer;font-family:var(--sans);transition:all .17s;margin-bottom:2rem;
+}
+.back:hover{color:var(--text);border-color:var(--muted);}
+
+/* header */
+.cphead{border-bottom:1px solid var(--border);padding-bottom:2rem;margin-bottom:2.5rem;}
+.cpeyebrow{font-family:var(--mono);font-size:.7rem;letter-spacing:.15em;color:var(--ac);text-transform:uppercase;margin-bottom:.55rem;}
+.cptitle{font-size:clamp(1.25rem,3vw,1.9rem);font-weight:700;line-height:1.3;margin-bottom:.7rem;}
+.cpauthors{font-size:.81rem;color:var(--muted);font-family:var(--mono);}
+.cpauthors span{color:var(--text);}
+.tags{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.9rem;}
+.tag-c{
+  font-family:var(--mono);font-size:.68rem;border:1px solid var(--border);
+  border-radius:4px;padding:.18rem .55rem;color:var(--ac);background:rgba(255,255,255,.025);
+}
+
+/* section headings */
+.sh{
+  font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--ac);display:flex;align-items:center;gap:.5rem;margin-bottom:1.15rem;
+}
+.sh::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* cards */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:1.6rem;}
+.card + .card{margin-top:1.2rem;}
+.card-inner-title{font-size:.82rem;font-weight:600;color:var(--text);margin-bottom:.55rem;}
+.card p,.card li{font-size:.85rem;color:var(--muted);line-height:1.72;}
+.card p+p{margin-top:.65rem;}
+
+/* two-col */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin-bottom:2rem;}
+@media(max-width:680px){.two{grid-template-columns:1fr;}}
+
+/* section block */
+.sblock{margin-bottom:2.5rem;}
+
+/* solution items with photo placeholder */
+.sol-wrap{display:grid;grid-template-columns:1fr 160px;gap:1rem;align-items:start;}
+@media(max-width:520px){.sol-wrap{grid-template-columns:1fr;}}
+.sol-lbl{font-family:var(--mono);font-size:.68rem;color:var(--ac);letter-spacing:.1em;text-transform:uppercase;margin-bottom:.35rem;}
+.sol-title{font-size:.88rem;font-weight:600;line-height:1.35;margin-bottom:.45rem;}
+.sol-text{font-size:.83rem;color:var(--muted);line-height:1.68;}
+.photo-ph{
+  width:160px;height:160px;flex-shrink:0;background:var(--surface);border:2px dashed var(--border);
+  border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:.35rem;color:var(--dim);font-size:.68rem;font-family:var(--mono);text-align:center;
+  overflow:hidden;
+}
+.photo-ph img{
+  width:100%;height:100%;object-fit:cover;display:block;border-radius:6px;
+}
+
+/* objectives */
+.obj-list{list-style:none;display:flex;flex-direction:column;gap:.55rem;padding:0;}
+.obj-list li{font-size:.84rem;color:var(--muted);line-height:1.68;padding-left:1.1rem;position:relative;}
+.obj-list li::before{content:'▹';position:absolute;left:0;color:var(--ac);font-size:.72rem;top:.15em;}
+
+/* who-uses */
+.who-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:1rem;}
+@media(max-width:600px){.who-grid{grid-template-columns:1fr;}}
+.who-card{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:1.3rem;text-align:center;}
+.who-icon{font-size:1.6rem;margin-bottom:.55rem;}
+.who-role{font-size:.88rem;font-weight:600;margin-bottom:.45rem;}
+.who-desc{font-size:.8rem;color:var(--muted);line-height:1.6;}
+
+/* related studies */
+.rel-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin-top:1rem;}
+.rel-card{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:1.25rem;}
+.rel-title{font-size:.83rem;font-weight:600;margin-bottom:.4rem;color:var(--ac);}
+.rel-text{font-size:.8rem;color:var(--muted);line-height:1.65;}
+
+/* tables */
+.tbl-wrap{overflow-x:auto;border-radius:var(--r);border:1px solid var(--border);}
+table{width:100%;border-collapse:collapse;font-size:.81rem;}
+thead th{
+  background:var(--surface2);color:var(--muted);font-family:var(--mono);font-size:.67rem;
+  letter-spacing:.08em;text-transform:uppercase;padding:.65rem 1rem;text-align:left;
+  border-bottom:1px solid var(--border);
+}
+tbody td{padding:.65rem 1rem;border-bottom:1px solid var(--border);color:var(--text);vertical-align:top;}
+tbody td:first-child{color:var(--ac);font-family:var(--mono);font-size:.76rem;font-weight:500;white-space:nowrap;}
+tbody tr:last-child td{border-bottom:none;}
+tbody tr:hover td{background:var(--surface2);}
+.tcap{
+  font-family:var(--mono);font-size:.66rem;color:var(--dim);letter-spacing:.1em;text-transform:uppercase;
+  padding:.45rem 1rem;background:var(--surface);border-top:1px solid var(--border);
+}
+.tbl-wrap+.tbl-wrap{margin-top:1rem;}
+
+/* concept colour themes */
+.page[data-c="1"]{--ac:var(--teal);}
+.page[data-c="2"]{--ac:var(--green);}
+.page[data-c="3"]{--ac:var(--purple);}
+#landing{--ac:var(--accent);}
+
+/* divider */
+.div{height:1px;background:var(--border);margin:2rem 0;}
+
+/* fade */
+.fade{animation:fadeUp .42s ease both;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:none;}}
+
+/* screenshot placeholder */
+.screenshot-ph{
+  width:100%;min-height:320px;background:var(--surface);border:2px dashed var(--border);
+  border-radius:var(--r);display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:.6rem;color:var(--dim);font-size:.75rem;font-family:var(--mono);text-align:center;
+  overflow:hidden;
+}
+.screenshot-ph img{
+  width:100%;height:auto;display:block;border-radius:var(--r);
+}
+
+/* tech label badge */
+.tbl-section-label{
+  display:inline-block;font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--ac);border:1px solid var(--border);border-radius:4px;padding:.15rem .55rem;margin-bottom:.65rem;
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">
+    <span class="tag">&lt;</span>Group 13<span class="tag">/&gt;</span>
+  </div>
+  <div class="nav-links">
+    <button onclick="go('landing')" id="nav-landing" class="active">Home</button>
+    <button onclick="go('c1')" id="nav-c1">Concept 1</button>
+    <button onclick="go('c2')" id="nav-c2">Concept 2</button>
+    <button onclick="go('c3')" id="nav-c3">Concept 3</button>
+  </div>
+</nav>
+
+<!-- ════════════════════ LANDING ════════════════════ -->
+<div class="page active fade" id="landing">
+  <div class="hero">
+    <p class="hero-eye">CAP1 — Capstone Project and Research 1 &nbsp;·&nbsp; Concept Defense</p>
+    <h1 class="hero-title">GROUP 13</h1>
+    <p class="hero-sub">Three research concepts for BS in Information Technology — College of Engineering and Computational Sciences, Partido State University.</p>
+    <p class="hero-course" style="margin-bottom:2rem;">Course Facilitator: <strong style="color:var(--text)">Kennedy C. Cuya</strong></p>
+    <div class="badge-row">
+      <span class="badge"><span class="dot"></span>June 2026</span>
+      <span class="badge">Partido State University</span>
+      <span class="badge">BS Information Technology</span>
+      <span class="badge">Computational Sciences Dept.</span>
+    </div>
+    <div class="cards-grid">
+      <div class="ccard c1" onclick="go('c1')">
+        <div class="cnum">Concept 01</div>
+        <div class="ctitle">ComprehendIQ</div>
+        <div class="cdesc">A Gamified Adaptive Web Application for Reading Comprehension Diagnosis through Behavior Analytics, Fluency Tracking, and Cognitive Profiling for High School Students of Goa, Pinaglabanan National High School.</div>
+        <div class="carr">View concept →</div>
+      </div>
+      <div class="ccard c2" onclick="go('c2')">
+        <div class="cnum">Concept 02</div>
+        <div class="ctitle">DengueSense</div>
+        <div class="cdesc">A Machine Learning and GIS-Based Early Warning System for Dengue Outbreak Prediction and Community Risk Mapping in Goa, Camarines Sur.</div>
+        <div class="carr">View concept →</div>
+      </div>
+      <div class="ccard c3" onclick="go('c3')">
+        <div class="cnum">Concept 03</div>
+        <div class="ctitle">Real-Time Rice Leaf Disease Detection</div>
+        <div class="cdesc">A Real-Time Rice Leaf Disease Detection and Severity Estimation system using image processing and machine learning / deep learning techniques to support farmers and agricultural experts.</div>
+        <div class="carr">View concept →</div>
+      </div>
+    </div>
+  </div>
+  <div class="members">
+    <p class="sec-lbl">Research Group Members</p>
+    <div class="chips">
+      <div class="chip"><div class="av">PP</div>Piloneo, Pauline Joy</div>
+      <div class="chip"><div class="av" style="background:linear-gradient(135deg,#38bdf8,#6366f1)">SM</div>Santamaria, Mae Francine</div>
+      <div class="chip"><div class="av" style="background:linear-gradient(135deg,#4ade80,#059669)">EA</div>Enciso, Anola</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════ CONCEPT 1 ════════════════════ -->
+<div class="page" id="c1" data-c="1">
+<div class="cp fade">
+  <button class="back" onclick="go('landing')">← Back to Home</button>
+
+  <div class="cphead">
+    <div class="cpeyebrow">Concept 01 &nbsp;·&nbsp; Reading Technology &nbsp;·&nbsp; Web Application</div>
+    <h2 class="cptitle">ComprehendIQ: A Gamified Adaptive Web Application for Reading Comprehension Diagnosis through Behavior Analytics, Fluency Tracking, and Cognitive Profiling for High School Students of Goa, Pinaglabanan National High School</h2>
+    <div class="cpauthors">By <span>Piloneo, Pauline Joy &nbsp;·&nbsp; Santamaria, Mae Francine &nbsp;·&nbsp; Enciso, Anola</span> &nbsp;—&nbsp; June 11, 2026</div>
+    <div class="tags">
+      <span class="tag-c">React.js</span><span class="tag-c">Express.js</span><span class="tag-c">Node.js</span>
+      <span class="tag-c">MySQL</span><span class="tag-c">Web Speech API</span><span class="tag-c">Gamification</span><span class="tag-c">AI Feedback</span>
+    </div>
+  </div>
+
+  <!-- 1. PROBLEM SETTING -->
+  <div class="sblock">
+    <div class="sh">Problem Setting</div>
+    <div class="card">
+      <p>Reading comprehension is a fundamental academic skill, yet it remains one of the most persistent challenges among Filipino high school students. Many learners continue to struggle with understanding implicit meanings, identifying main ideas, making inferences, and comprehending complex vocabulary — skills that are critical not only in language learning but across all academic disciplines.</p>
+      <p>Despite the availability of several reading applications, most existing tools only provide scores without identifying why a student struggles or which type of comprehension question they consistently fail. Teachers are left without actionable data to guide their instruction, and students receive no meaningful feedback beyond a numerical grade.</p>
+    </div>
+  </div>
+
+  <!-- RELATED STUDIES / Problem paragraphs -->
+  <div class="sblock">
+    <div class="sh">Related Studies</div>
+    <div class="rel-grid">
+      <div class="rel-card">
+        <div class="rel-title">Vocabulary &amp; Structure Gaps</div>
+        <div class="rel-text">Oktavianti et al. (2026) published in <em>Discover Education</em> revealed that EFL learners frequently experience difficulties with unfamiliar vocabulary, complex grammatical structures, and lengthy passages. The study further noted that current classroom practices are often limited to surface-level comprehension, which students perceive as inadequate for developing critical and analytical reading skills. This underscores the urgent need for more diagnostic and technology-integrated approaches to reading instruction.</div>
+      </div>
+      <div class="rel-card">
+        <div class="rel-title">Digital Reading Behaviors</div>
+        <div class="rel-text">Altamura, Stadtler, and Salmeron (2026) found that digital reading is widely associated with more superficial processing and higher frequency of multitasking, both of which are detrimental to reading comprehension. Students reading on digital platforms tend to rush through passages without truly processing the content, and teachers have little to no visibility into these reading behaviors.</div>
+      </div>
+      <div class="rel-card">
+        <div class="rel-title">Cognitive Skill Diversity</div>
+        <div class="rel-text">A systematic review by Zhou et al. (2026) on executive functions and reading in children established that different cognitive skills — specifically inhibition, shifting, and updating — uniquely contribute to different types of reading outcomes, including reading comprehension, fluency, and listening comprehension. This evidence suggests that a one-size-fits-all approach to reading assessment is insufficient; students need personalized diagnosis of their specific cognitive reading weaknesses.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. PROJECT CONCEPT -->
+  <div class="sblock">
+    <div class="sh">Project Concept</div>
+    <div class="card">
+      <p>ComprehendIQ is a gamified, adaptive reading comprehension web application designed for high school students. It goes beyond traditional reading assessment by combining real-time reading behavior analytics, AI-powered feedback, fluency tracking, and cognitive profiling into a single, accessible platform. The system is fully responsive, working seamlessly on both desktop and mobile browsers without requiring any installation.</p>
+      <p>The core distinction of ComprehendIQ from existing tools is its diagnostic capability. Rather than simply telling a student whether their answer is correct or incorrect, the system identifies which cognitive reading skill is being tested per question — whether it is main idea identification, inference, vocabulary comprehension, or detail recall — and tracks performance across these categories over multiple sessions. After three or more sessions, the system generates a personalized Reading Profile for each student, highlighting their strengths and areas for improvement.</p>
+    </div>
+  </div>
+
+  <!-- WHO USES THE SYSTEM -->
+  <div class="sblock">
+    <div class="sh">Who Uses the System</div>
+    <div class="who-grid">
+      <div class="who-card">
+        <div class="who-icon">📖</div>
+        <div class="who-role">Students</div>
+        <div class="who-desc">Engage with reading passages and comprehension activities; build a personalized Reading Profile over multiple sessions.</div>
+      </div>
+      <div class="who-card">
+        <div class="who-icon">🏫</div>
+        <div class="who-role">Teachers</div>
+        <div class="who-desc">Monitor individual and class-wide reading performance through a comprehensive analytics dashboard.</div>
+      </div>
+      <div class="who-card">
+        <div class="who-icon">🛠️</div>
+        <div class="who-role">Administrators</div>
+        <div class="who-desc">Manage system content including passages, questions, and user accounts.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. PROPOSED SOLUTIONS -->
+  <div class="sblock">
+    <div class="sh">Proposed Solutions</div>
+
+    <!-- A -->
+    <div class="card" style="margin-bottom:1rem;">
+      <div class="sol-wrap">
+        <div>
+          <div class="sol-lbl">Solution A</div>
+          <div class="sol-title">Distraction-Free Reading Interface with Reading Time Monitor</div>
+          <p class="sol-text">Drawing from the findings of Altamura et al. (2026), the system provides a clean, distraction-free reading environment that minimizes multitasking behaviors. A reading time tracker runs silently in the background, and if a student completes a passage in an unusually short time, the system prompts them to re-read before proceeding to the questions. This ensures that students engage meaningfully with the text.</p>
+        </div>
+        <div class="photo-ph">
+          <img src="a.jpg" alt="Solution A"/>
+        </div>
+      </div>
+    </div>
+
+    <!-- B -->
+    <div class="card" style="margin-bottom:1rem;">
+      <div class="sol-wrap">
+        <div>
+          <div class="sol-lbl">Solution B</div>
+          <div class="sol-title">Read-Aloud Fluency Tracking</div>
+          <p class="sol-text">Using the Web Speech API natively available in modern browsers, the application allows students to read passages aloud. The system tracks reading fluency by monitoring speech patterns, pauses, and consistency. Fluency data is incorporated into the student's Reading Profile, providing a more holistic picture of their reading ability beyond written comprehension scores alone.</p>
+        </div>
+        <div class="photo-ph">
+  <img src="b.jpg" alt="Solution A"/>
+</div>
+      </div>
+    </div>
+
+    <!-- C -->
+    <div class="card" style="margin-bottom:1rem;">
+      <div class="sol-wrap">
+        <div>
+          <div class="sol-lbl">Solution C</div>
+          <div class="sol-title">Question-Type Tagging and Cognitive Weakness Detection</div>
+          <p class="sol-text">Grounded in the executive function research of Zhou et al. (2026), every comprehension question in the system is tagged according to the cognitive skill it targets: Main Idea, Inference, Vocabulary, or Detail. The system tracks which question types a student consistently answers incorrectly and, after multiple sessions, identifies patterns to generate targeted recommendations such as <em>"You tend to struggle with inference questions — here are practice passages focused on that skill."</em></p>
+        </div>
+        <div class="photo-ph">
+  <img src="c.jpg" alt="Solution A"/>
+</div>
+      </div>
+    </div>
+
+    <!-- D -->
+    <div class="card" style="margin-bottom:1rem;">
+      <div class="sol-wrap">
+        <div>
+          <div class="sol-lbl">Solution D</div>
+          <div class="sol-title">AI-Powered Explanatory Feedback</div>
+          <p class="sol-text">Supported by the findings of Oktavianti et al. (2026), which highlighted the need for AI integration to enhance deeper comprehension, the system provides intelligent feedback after each wrong answer. Rather than simply marking a response as incorrect, the AI explains the reasoning behind the correct answer, guides the student toward the right thought process, and reinforces vocabulary or inferential skills where necessary.</p>
+        </div>
+        <div class="photo-ph">
+  <img src="d.jpg" alt="Solution A"/>
+</div>
+      </div>
+    </div>
+
+    <!-- E -->
+    <div class="card" style="margin-bottom:1rem;">
+      <div class="sol-wrap">
+        <div>
+          <div class="sol-lbl">Solution E</div>
+          <div class="sol-title">Gamification System</div>
+          <p class="sol-text">Inspired by the research of Yang and Ying (2026), which demonstrated that gamified reading through platforms like Duolingo positively influences reading comprehension and learner motivation, ComprehendIQ incorporates a gamification layer consisting of points for correct answers, daily reading streaks, achievement badges (e.g., Inference Master, Vocabulary Pro, Consistent Reader), and a class leaderboard. This system is designed to sustain student engagement and encourage consistent reading practice.</p>
+        </div>
+        <div class="photo-ph">
+  <img src="e.jpg" alt="Solution A"/>
+</div>
+      </div>
+    </div>
+
+    <!-- F -->
+    <div class="card">
+      <div class="sol-wrap">
+        <div>
+          <div class="sol-lbl">Solution F</div>
+          <div class="sol-title">Reading Profile and Teacher Analytics Dashboard</div>
+          <p class="sol-text">After a minimum of three reading sessions, the system generates a personalized Reading Profile for each student summarizing their strong areas, weak question types, fluency level, and reading behavior patterns. Teachers access a comprehensive analytics dashboard that displays both individual student profiles and class-wide performance trends, allowing for data-driven instructional decisions.</p>
+        </div>
+        <div class="photo-ph">
+  <img src="f.png" alt="Solution A"/>
+</div>
+      </div>
+    </div>
+  </div><!-- end solutions -->
+
+  <!-- 4. TECHNICAL BACKGROUND -->
+  <div class="sblock">
+    <div class="sh">Technical Background</div>
+    <div class="card" style="margin-bottom:1.25rem;">
+      <p>ComprehendIQ is a responsive web application designed to diagnose reading comprehension weaknesses among high school students through adaptive assessments, real-time behavior analytics, AI-powered feedback, and gamification. The following hardware and software requirements outline the tools necessary for both the development and use of the system.</p>
+    </div>
+
+    <!-- Hardware -->
+    <div class="sh" style="margin-top:1.5rem;">Hardware Requirements</div>
+    <p style="font-size:.78rem;color:var(--dim);margin-bottom:.75rem;font-family:var(--mono);">The hardware requirements are provided here to have clear and identifiable requirements suited in the development and creation of the proposed system.</p>
+
+    <div class="two">
+      <div>
+        <div class="tbl-section-label">Developer</div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Hardware</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>Computer, Laptop, or Smartphone</td><td>Any device capable of running a modern web browser; the application is fully responsive and works on both desktop and mobile</td></tr>
+              <tr><td>Microphone</td><td>A built-in or external microphone required for the optional read-aloud fluency tracking feature</td></tr>
+              <tr><td>Internet Connection</td><td>A stable internet connection of at least 5 Mbps to access the web application and receive AI-generated feedback in real time</td></tr>
+              <tr><td>Storage</td><td>At least 20GB of available disk space for the development environment, database, project files, and dependencies</td></tr>
+            </tbody>
+          </table>
+          <div class="tcap">Table 1: Developer Hardware Requirements</div>
+        </div>
+      </div>
+      <div>
+        <div class="tbl-section-label">User</div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Hardware</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>Computer, Laptop, or Smartphone</td><td>Any device capable of running a modern web browser; the application is fully responsive and works on both desktop and mobile</td></tr>
+              <tr><td>Microphone</td><td>A built-in or external microphone required for the optional read-aloud fluency tracking feature</td></tr>
+              <tr><td>Internet Connection</td><td>A stable internet connection of at least 5 Mbps to access the web application and receive AI-generated feedback in real time</td></tr>
+            </tbody>
+          </table>
+          <div class="tcap">Table 2: User Hardware Requirements</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Software -->
+    <div class="sh" style="margin-top:1.5rem;">Software Requirements</div>
+
+    <div class="two">
+      <div>
+        <div class="tbl-section-label">Developer</div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Software</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>Visual Studio Code</td><td>Primary code editor for writing and managing frontend and backend source code</td></tr>
+              <tr><td>Node.js</td><td>JavaScript runtime environment used to run the backend server and manage project dependencies via npm</td></tr>
+              <tr><td>React.js</td><td>Frontend JavaScript library for building the interactive and responsive user interface of the application</td></tr>
+              <tr><td>Express.js</td><td>Lightweight Node.js framework used to build the backend API and handle server-side logic</td></tr>
+              <tr><td>Backend Framework</td><td>Express.js or equivalent for server-side logic</td></tr>
+              <tr><td>MySQL</td><td>Relational database management system for storing user accounts, passages, questions, performance records, and gamification data</td></tr>
+              <tr><td>XAMPP</td><td>Local server environment used during development to run MySQL and test the application before deployment</td></tr>
+              <tr><td>Git / GitHub</td><td>Version control system for tracking code changes and collaborating across the development team</td></tr>
+              <tr><td>Web Speech API</td><td>Browser-native API used to implement the read-aloud fluency tracking feature; no additional installation required</td></tr>
+              <tr><td>Postman</td><td>API testing tool used to test and verify backend endpoints during development</td></tr>
+              <tr><td>Google Chrome / Firefox</td><td>Primary browsers for testing the application's responsiveness and Web Speech API compatibility</td></tr>
+            </tbody>
+          </table>
+          <div class="tcap">Table 3: Developer Software Requirements</div>
+        </div>
+      </div>
+      <div>
+        <div class="tbl-section-label">User</div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Software</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>Web Browser</td><td>Any modern browser such as Google Chrome, Mozilla Firefox, or Microsoft Edge; no installation required beyond the browser</td></tr>
+              <tr><td>Internet Browser with Web Speech API Support</td><td>Google Chrome is recommended for full read-aloud fluency tracking functionality as it has the most complete Web Speech API support</td></tr>
+            </tbody>
+          </table>
+          <div class="tcap">Table 4: User Software Requirements</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div><!-- /cp -->
+</div><!-- /c1 -->
+
+<!-- ════════════════════ CONCEPT 2 ════════════════════ -->
+<div class="page" id="c2" data-c="2">
+<div class="cp fade">
+  <button class="back" onclick="go('landing')">← Back to Home</button>
+
+  <div class="cphead">
+    <div class="cpeyebrow">Concept 02 &nbsp;·&nbsp; Public Health &nbsp;·&nbsp; Machine Learning &nbsp;·&nbsp; GIS</div>
+    <h2 class="cptitle">DengueSense: A Machine Learning and GIS-Based Early Warning System for Dengue Outbreak Prediction and Community Risk Mapping in Goa, Camarines Sur</h2>
+    <div class="cpauthors">By <span>Piloneo, Pauline Joy &nbsp;·&nbsp; Santamaria, Mae Francine &nbsp;·&nbsp; Enciso, Anola</span> &nbsp;—&nbsp; June 14, 2026</div>
+    <div class="tags">
+      <span class="tag-c">Python</span><span class="tag-c">Machine Learning</span><span class="tag-c">GIS</span>
+      <span class="tag-c">QGIS / Leaflet</span><span class="tag-c">Flask / Django</span><span class="tag-c">MySQL</span>
+    </div>
+  </div>
+
+  <!-- Research Title & Type -->
+  <div class="sblock">
+    <div class="sh">Research Title and Type</div>
+    <div class="card">
+      <p>This study aims to design, develop, and evaluate a web-based early warning system that integrates machine learning and Geographic Information System (GIS) technologies to forecast dengue outbreaks based on historical health records, weather conditions, and environmental factors. The system will generate risk maps, identify vulnerable communities, and provide decision support for local health officials in implementing timely preventive measures.</p>
+    </div>
+  </div>
+
+  <!-- Problem Setting -->
+  <div class="sblock">
+    <div class="sh">Problem Setting</div>
+    <div class="rel-grid">
+      <div class="rel-card">
+        <div class="rel-title">Global Dengue Burden — WHO (2024)</div>
+        <div class="rel-text">According to the World Health Organization (2024), dengue is one of the fastest-growing mosquito-borne viral diseases in the world, with approximately half of the global population at risk of infection. Despite ongoing health campaigns, many communities still lack access to timely and accurate information regarding dengue outbreaks. This situation emphasizes the need for technological solutions that can improve public awareness and support preventive actions through data-driven insights.</div>
+      </div>
+      <div class="rel-card">
+        <div class="rel-title">ML Prediction Potential — Hoyos et al. (2021)</div>
+        <div class="rel-text">According to Hoyos et al. (2021), machine learning techniques have demonstrated significant potential in predicting dengue outbreaks by analyzing historical disease records and environmental factors. However, many local health agencies continue to rely on traditional surveillance and reporting methods, which may result in delayed responses to emerging outbreaks. Consequently, there is a need for an intelligent system that can provide early warnings and assist health officials in making informed decisions regarding dengue prevention and resource allocation.</div>
+      </div>
+      <div class="rel-card">
+        <div class="rel-title">Climatic Variables &amp; GIS — Husin et al. (2021)</div>
+        <div class="rel-text">According to Husin et al. (2021), climatic variables such as rainfall, temperature, and humidity significantly influence dengue transmission patterns. Areas experiencing favorable environmental conditions are more susceptible to increased mosquito breeding and disease spread. Therefore, integrating Geographic Information System (GIS) technology with predictive analytics can help identify high-risk communities and support more effective disease surveillance at the local level.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Project Concept -->
+  <div class="sblock">
+    <div class="sh">Project Concept</div>
+    <div class="card">
+      <p>Dengue fever continues to be a major public health concern in many communities, particularly in tropical countries such as the Philippines. The increasing number of dengue cases during certain seasons places a significant burden on healthcare systems and local government units. Traditional monitoring methods often rely on historical records and manual reporting, which may delay the identification of potential outbreak areas and hinder timely intervention.</p>
+      <p>To address this challenge, the researchers propose DengueSense: A Machine Learning and GIS-Based Early Warning System for Dengue Outbreak Prediction and Community Risk Mapping in Goa, Camarines Sur. The system will utilize machine learning algorithms to analyze historical dengue case data, weather conditions, and environmental factors to predict potential outbreaks. Additionally, Geographic Information System (GIS) technology will be integrated to visualize high-risk areas through interactive community risk maps.</p>
+      <p>The proposed system aims to provide health officials and local authorities with a data-driven decision-support tool that enables proactive planning and resource allocation. By generating early warnings and identifying vulnerable communities, the system seeks to improve dengue prevention strategies, reduce the impact of outbreaks, and promote public awareness regarding dengue-related risks.</p>
+    </div>
+  </div>
+
+  <!-- Proposed Solution / Objectives -->
+  <div class="sblock">
+    <div class="sh">Proposed Solution — Objectives</div>
+    <div class="card">
+      <div class="card-inner-title">General Objective</div>
+      <p style="margin-bottom:1rem;">To develop DengueSense, a machine learning and GIS-based early warning system that predicts dengue outbreaks, generates community risk maps, and assists health authorities in implementing timely preventive measures.</p>
+      <div class="card-inner-title">Specific Objectives</div>
+      <ul class="obj-list">
+        <li>To design and develop a web-based system that integrates machine learning algorithms for forecasting dengue outbreak risks based on historical dengue case records and environmental data.</li>
+        <li>To incorporate Geographic Information System (GIS) technology for visualizing dengue-prone areas through interactive community risk maps.</li>
+        <li>To provide real-time risk assessment and early warning notifications that support proactive dengue prevention and response efforts.</li>
+        <li>To enable local health authorities to monitor dengue trends and identify high-risk communities for effective resource allocation and decision-making.</li>
+        <li>To evaluate the functionality, usability, reliability, and performance of the system using the ISO 25010 Software Quality Model.</li>
+        <li>To determine the acceptability of the system among health personnel, local government units, and community stakeholders through user evaluation and feedback.</li>
+      </ul>
+
+      <!-- Screenshot placeholder -->
+      <div style="margin-top:1.5rem;">
+        <div style="font-family:var(--mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ac);margin-bottom:.65rem;">System Screenshot</div>
+        <div class="screenshot-ph">
+  <img src="screenshot.jpg" alt="DengueSense Screenshot"/>
+</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Technical Background -->
+  <div class="sblock">
+    <div class="sh">Technical Background</div>
+    <div class="card" style="margin-bottom:1.25rem;">
+      <p>DengueSense is a machine learning and GIS-based early warning system designed to assist health authorities and communities in predicting dengue outbreaks and identifying high-risk areas. The system analyzes historical dengue case records, weather conditions, and environmental factors to generate outbreak forecasts and visualize risk-prone locations through interactive maps. By providing timely alerts and data-driven insights, the system supports proactive decision-making and dengue prevention efforts. To ensure the successful development and implementation of the proposed system, the necessary hardware and software requirements are identified below.</p>
+    </div>
+
+    <div class="sh" style="margin-top:1.5rem;">Hardware Requirements</div>
+    <p style="font-size:.78rem;color:var(--dim);margin-bottom:.75rem;font-family:var(--mono);">The hardware requirements are provided to ensure that the proposed system can be properly developed, tested, and deployed.</p>
+    <div class="two">
+      <div>
+        <div class="tbl-section-label">Developer</div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Hardware</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>Processor</td><td>Intel Core i5 / AMD Ryzen 5 or equivalent processor</td></tr>
+              <tr><td>Memory (RAM)</td><td>Minimum of 8 GB RAM</td></tr>
+              <tr><td>Storage</td><td>At least 20 GB free disk space</td></tr>
+              <tr><td>Graphics</td><td>Integrated or dedicated graphics capable of supporting GIS visualization tools</td></tr>
+              <tr><td>Internet Connection</td><td>Stable internet connection for data collection, testing, and deployment</td></tr>
+            </tbody>
+          </table>
+          <div class="tcap">Table 1: Developer Hardware Requirements</div>
+        </div>
+      </div>
+      <div>
+        <div class="tbl-section-label">User</div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Hardware</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>Desktop Computer / Laptop</td><td>Device capable of accessing the web-based system</td></tr>
+              <tr><td>Smartphone</td><td>Optional device for viewing alerts and risk maps</td></tr>
+              <tr><td>Internet Connection</td><td>Required for accessing the system and receiving updates</td></tr>
+              <tr><td>Display Monitor</td><td>Used for viewing GIS maps and outbreak information</td></tr>
+            </tbody>
+          </table>
+          <div class="tcap">Table 2: User Hardware Requirements</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sh" style="margin-top:1.5rem;">Software Requirements</div>
+    <p style="font-size:.78rem;color:var(--dim);margin-bottom:.75rem;font-family:var(--mono);">The software requirements identify the applications and tools needed for the development and operation of the proposed system.</p>
+    <div class="two">
+      <div>
+        <div class="tbl-section-label">Developer</div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Software</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>Windows 10/11 (64-bit)</td><td>Operating system for development</td></tr>
+              <tr><td>Python</td><td>Programming language for machine learning model development</td></tr>
+              <tr><td>Visual Studio Code</td><td>Source code editor and development environment</td></tr>
+              <tr><td>MySQL</td><td>Database management system for storing dengue-related data</td></tr>
+              <tr><td>QGIS / Leaflet</td><td>GIS tools for mapping and spatial visualization</td></tr>
+              <tr><td>Flask / Django</td><td>Framework for developing the web application</td></tr>
+              <tr><td>Git</td><td>Version control system for project management</td></tr>
+            </tbody>
+          </table>
+          <div class="tcap">Table 3: Developer Software Requirements</div>
+        </div>
+      </div>
+      <div>
+        <div class="tbl-section-label">User</div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Software</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>Web Browser</td><td>Google Chrome, Microsoft Edge, Mozilla Firefox, or equivalent</td></tr>
+              <tr><td>Operating System</td><td>Windows, Android, iOS, or Linux with internet access</td></tr>
+              <tr><td>DengueSense System</td><td>Web-based application for outbreak monitoring and risk mapping</td></tr>
+            </tbody>
+          </table>
+          <div class="tcap">Table 4: User Software Requirements</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div><!-- /c2 -->
+
+<!-- ════════════════════ CONCEPT 3 ════════════════════ -->
+<div class="page" id="c3" data-c="3">
+<div class="cp fade">
+  <button class="back" onclick="go('landing')">← Back to Home</button>
+
+  <div class="cphead">
+    <div class="cpeyebrow">Concept 03 &nbsp;·&nbsp; Smart Agriculture &nbsp;·&nbsp; Computer Vision &nbsp;·&nbsp; Deep Learning</div>
+    <h2 class="cptitle">Real-Time Rice Leaf Disease Detection and Severity Estimation</h2>
+    <div class="cpauthors">By <span>Santamaria, Mae Francine &nbsp;·&nbsp; Piloneo, Pauline Joy &nbsp;·&nbsp; Enciso, Anola</span> &nbsp;—&nbsp; June 10, 2026</div>
+    <div class="tags">
+      <span class="tag-c">Python 3.10+</span><span class="tag-c">TensorFlow 2.x</span><span class="tag-c">PyTorch</span>
+      <span class="tag-c">OpenCV 4.x</span><span class="tag-c">MySQL</span><span class="tag-c">Computer Vision</span>
+    </div>
+  </div>
+
+  <!-- Research Title & Type -->
+  <div class="sblock">
+    <div class="sh">Research Title and Type</div>
+    <div class="card">
+      <p>This study aims to develop an intelligent, real-time system that can automatically detect rice leaf diseases and estimate their severity using image processing and machine learning or deep learning techniques. The system seeks to assist farmers and agricultural experts in identifying diseases at an early stage, enabling timely intervention and reducing crop losses.</p>
+    </div>
+  </div>
+
+  <!-- Problem Setting -->
+  <div class="sblock">
+    <div class="sh">Problem Setting</div>
+    <div class="card">
+      <p>Rice is one of the most important agricultural crops worldwide, serving as a primary food source for millions of people. However, rice production is often threatened by various leaf diseases that can significantly reduce crop yield and quality. Traditional disease detection methods rely on manual inspection by farmers or agricultural experts, which can be time-consuming, labor-intensive, and prone to human error. As a result, there is a need for an efficient and accurate solution that can identify rice leaf diseases and assess their severity in real time.</p>
+      <p>With the advancement of image processing and artificial intelligence technologies, there is an opportunity to automate the detection and severity estimation of rice leaf diseases. However, many existing solutions are not capable of providing real-time results or require specialized equipment that may not be readily available to farmers.</p>
+      <p>Therefore, this study seeks to develop a real-time rice leaf disease detection and severity estimation system that can accurately identify diseases and assess their severity, enabling farmers to make timely and informed decisions to protect crop health and improve agricultural productivity.</p>
+    </div>
+  </div>
+
+  <!-- Project Concept -->
+  <div class="sblock">
+    <div class="sh">Project Concept</div>
+    <div class="card">
+      <p>The proposed project, Real-Time Rice Leaf Disease Detection and Severity Estimation, focuses on developing an intelligent system that utilizes image processing and artificial intelligence to identify rice leaf diseases and determine their severity in real time. The system will analyze images of rice leaves captured through a camera or mobile device, classify the type of disease present, and estimate the extent of infection. By providing immediate and accurate results, the system aims to assist farmers and agricultural practitioners in monitoring crop health and implementing timely disease management strategies.</p>
+      <p>This research focuses on the application of computer vision and machine learning techniques in agricultural disease detection, specifically for rice crops. The study seeks to address the limitations of traditional manual inspection methods by introducing an automated approach that can detect diseases and evaluate their severity with greater efficiency and consistency. The intended contribution of this research is to expand knowledge in the field of smart agriculture by demonstrating how real-time disease detection systems can improve crop monitoring, support decision-making, and enhance agricultural productivity.</p>
+    </div>
+  </div>
+
+  <!-- Proposed Solution / Objectives -->
+  <div class="sblock">
+    <div class="sh">Proposed Solution — Objectives</div>
+    <div class="card">
+      <div class="card-inner-title">General Objective</div>
+      <p style="margin-bottom:1rem;">To develop a practical and accurate real-time rice leaf disease detection and severity estimation system using image processing and artificial intelligence techniques, in order to support farmers in identifying rice leaf diseases early and improving crop management decisions.</p>
+      <div class="card-inner-title">Specific Objectives</div>
+      <ul class="obj-list">
+        <li>Develop a real-time rice leaf disease detection system capable of analyzing rice leaf images and identifying selected rice diseases using image processing and machine learning techniques.</li>
+        <li>Classify rice leaf diseases into predefined categories with an acceptable level of accuracy based on the collected dataset.</li>
+        <li>Estimate the severity of the detected disease by calculating the percentage of the affected leaf area and categorizing it into severity levels.</li>
+        <li>Evaluate the performance of the developed system in terms of accuracy, precision, recall, and processing time using test images collected during the study period.</li>
+        <li>Assess the usability and functionality of the system through user evaluation involving farmers, agricultural practitioners, or agriculture students using a standardized evaluation instrument.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Technical Background -->
+  <div class="sblock">
+    <div class="sh">Technical Background</div>
+    <div class="card" style="margin-bottom:1.25rem;">
+      <p>Rice diseases such as Rice Blast, Brown Spot, and Bacterial Leaf Blight can significantly reduce crop yield and quality. Traditional disease detection methods rely on manual inspection, which can be time-consuming and prone to errors. Advances in image processing, computer vision, and artificial intelligence have made it possible to automate disease detection and severity assessment. This study proposes a real-time system that analyzes rice leaf images to identify diseases and estimate their severity levels. The system aims to provide farmers with accurate and timely information to support effective disease management and improve agricultural productivity.</p>
+    </div>
+
+    <div class="sh" style="margin-top:1.5rem;">Hardware Requirements</div>
+    <p style="font-size:.78rem;color:var(--dim);margin-bottom:.75rem;font-family:var(--mono);">The hardware requirements are provided here to have a clear and identifiable requirements suited in the development and creation of the proposed system.</p>
+    <div class="two">
+      <div>
+        <div class="tbl-section-label">Developer</div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Hardware</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>Processor</td><td>Intel Core i5 (10th Gen or higher) / AMD Ryzen 5</td></tr>
+              <tr><td>RAM</td><td>8 GB minimum (16 GB recommended)</td></tr>
+              <tr><td>Storage</td><td>256 GB SSD minimum</td></tr>
+              <tr><td>Camera</td><td>8 MP or higher</td></tr>
+              <tr><td>Internet Speed</td><td>Stable broadband connection</td></tr>
+              <tr><td>GPU</td><td>NVIDIA GTX 1650 or higher (optional but recommended for deep learning)</td></tr>
+            </tbody>
+          </table>
+          <div class="tcap">Table 1: Developer Hardware Requirements</div>
+        </div>
+      </div>
+      <div>
+        <div class="tbl-section-label">User</div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Hardware</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>Device</td><td>Android smartphone, iPhone, tablet, or computer</td></tr>
+              <tr><td>Camera Resolution</td><td>8 MP or higher</td></tr>
+              <tr><td>RAM</td><td>4 GB minimum</td></tr>
+              <tr><td>Storage</td><td>64 GB minimum</td></tr>
+              <tr><td>Internet</td><td>Stable mobile data or Wi-Fi connection</td></tr>
+            </tbody>
+          </table>
+          <div class="tcap">Table 2: User Hardware Requirements</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sh" style="margin-top:1.5rem;">Software Requirements</div>
+    <p style="font-size:.78rem;color:var(--dim);margin-bottom:.75rem;font-family:var(--mono);">The software requirements identify the applications and tools needed for the development and operation of the proposed system.</p>
+    <div class="two">
+      <div>
+        <div class="tbl-section-label">Developer</div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Software</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>Operating System</td><td>Windows 10/11, Ubuntu 20.04+, or macOS 11+</td></tr>
+              <tr><td>Python</td><td>Version 3.10 or higher</td></tr>
+              <tr><td>Visual Studio Code</td><td>Latest stable version</td></tr>
+              <tr><td>OpenCV</td><td>Version 4.x</td></tr>
+              <tr><td>TensorFlow</td><td>Version 2.x or higher</td></tr>
+              <tr><td>PyTorch</td><td>Latest stable version (optional alternative to TensorFlow)</td></tr>
+              <tr><td>MySQL</td><td>Version 8.0+ or SQLite 3+</td></tr>
+              <tr><td>Google Chrome / Mozilla Firefox</td><td>Latest version</td></tr>
+            </tbody>
+          </table>
+          <div class="tcap">Table 3: Developer Software Requirements</div>
+        </div>
+      </div>
+      <div>
+        <div class="tbl-section-label">User</div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Software</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>Operating System</td><td>Android 10+, iOS 14+, Windows 10/11, macOS 11+, or Linux</td></tr>
+              <tr><td>Web Browser</td><td>Google Chrome, Mozilla Firefox, Microsoft Edge, or Safari (latest version)</td></tr>
+              <tr><td>Camera Application</td><td>Built-in device camera or equivalent camera software</td></tr>
+              <tr><td>PDF Reader</td><td>Adobe Acrobat Reader or any compatible PDF viewer (optional)</td></tr>
+              <tr><td>Internet Connection</td><td>Stable Wi-Fi or mobile data connection</td></tr>
+            </tbody>
+          </table>
+          <div class="tcap">Table 4: User Software Requirements</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div><!-- /c3 -->
+
+<script>
+function go(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-links button').forEach(b=>b.classList.remove('active'));
+  const pg=document.getElementById(id);
+  pg.classList.add('active');
+  const inner=pg.querySelector('.fade');
+  if(inner){inner.style.animation='none';void inner.offsetHeight;inner.style.animation='';}
+  const nb=document.getElementById('nav-'+id);
+  if(nb)nb.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
